@@ -1,10 +1,12 @@
 # Orbit Duo 2027
 
+**[Çekilişi Netlify’da aç ↗](https://orbit-duo-oajt.netlify.app/)**
+
 Tek HTML dosyasında çalışan Türkçe ve İngilizce ödül çekilişi. Çarkıfelek her turda bir ödül verir. 3D misket yarışı ödülleri tek yarışta finiş sırasına göre dağıtır.
 
 ## Başlangıç
 
-1. [index.html](./index.html) dosyasını GitHub üzerinden **Download raw file** seçeneğiyle indirin. Dosyayı Chrome veya Edge ile açın. Kurulum veya internet bağlantısı gerekmez. 3D mod için WebGL 2 gerekir.
+1. Yukarıdaki bağlantıdan uygulamayı açın. Çevrimdışı kullanım için [index.html](./index.html) dosyasını GitHub üzerinden **Download raw file** seçeneğiyle indirip Chrome veya Edge ile açın. 3D mod için WebGL 2 gerekir.
 2. Denemek için **Çark demosu** veya **Misket demosu** seçin. Her iki demoda da 200 örnek isim bulunur.
 3. Gerçek çekilişte ödülleri ve uygun katılımcıları ayrı kutulara birer satır halinde yapıştırın. Aynı ödül tekrarlanabilir. Adaşlara ayırt edici bir kod ekleyin.
 4. Çekilişten sonra CSV ile kazananları, JSON yedeğiyle tüm çekilişi kaydedin.
