@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.webp binary
+src/vendor/* linguist-vendored
+index.html linguist-generated
