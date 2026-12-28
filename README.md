@@ -16,7 +16,7 @@ Tek HTML dosyasında çalışan Türkçe ve İngilizce ödül çekilişi. Çark�
 - En fazla 500 kişi katılabilir. Ödül sayısı katılımcı sayısını aşamaz. Her kişi en fazla bir kez kazanır.
 - Çarkta seçilen ödül için kalan isimler arasından tarayıcının Web Crypto API’siyle bir kazanan seçilir. Animasyon kayıtlı sonucu gösterir. Tek kişi ve tek ödül kaldığında eşleşme otomatik tamamlanır.
 - Misket yarışında başlangıç yerleri rastgele karıştırılır. İlk ödülü birinci, ikinci ödülü ikinci alır. Listeyi istediğiniz ödül sırasına göre hazırlayın.
-- Sunum ekranı katılımcı sayısını ve kişi numaralarını göstermez. İsimler çarkta ve yarış listesinde okunabilir.
+- Sunum ekranı katılımcı sayısını ve kişi numaralarını göstermez. Çarkın dilimleri isimsizdir. Kazananın adı çark durunca görünür. Kalan isimleri görmek için **Katılımcılar** düğmesine basın. Misket yarışında isimler yarış listesinde görünür.
 
 ## Veriler
 

@@ -238,7 +238,7 @@ header,main,footer{width:min(1260px,94%)}
 button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);border-color:#ffe099;box-shadow:0 6px 27px #ffb95926;font-weight:820}
 .hero.wheelStage{display:grid;grid-template-columns:52% minmax(0,1fr);gap:3%;align-items:center;padding:clamp(12px,2.8vh,34px) 5% clamp(12px,2.8vh,34px) 2%;background:radial-gradient(ellipse at 20% 30%,#342477 0,#151642 45%,#0b1032 89%);isolation:isolate}
 .wheelStage:before,.wheelLanding:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(1.6px 1.6px at 25px 16px,#ffeab977,transparent),radial-gradient(1.35px 1.35px at 14px 30px,#ffffff85,transparent);background-size:101px 131px,87px 63px}
-.dialZone{display:grid;place-items:center;min-width:0}
+.dialZone{display:grid;place-items:center;min-width:0;padding-right:6%}
 .dial{position:relative;width:min(100%,69vh,648px);aspect-ratio:1;isolation:isolate}
 #segments{display:block;width:100%;height:auto}
 .dial:before{content:'';position:absolute;inset:3%;z-index:-1;border-radius:50%;box-shadow:0 0 52px #ae64ff99,0 12px 33px #0008}
@@ -246,7 +246,6 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
 .discLabel b{font-weight:850;font-size:clamp(22px,3.9vh,48px);letter-spacing:-.04em;color:white}
 .discLabel small{font-size:clamp(9px,1.23vh,14px);font-weight:700;letter-spacing:.16em}
 .needle{position:absolute;width:17%;left:92.5%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 4px 5px #0b0324a0);pointer-events:none}
-.hoverTag{position:absolute;background:#fff9e6;color:#111642;border:2px solid #efbd61;border-radius:9px;padding:5px 12px;font-weight:720;transform:translateX(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%;pointer-events:none}
 .wheelPanel{min-width:0;position:relative;margin-left:3%}
 .wheelPanel h1{font:800 clamp(27px,2.85vw,49px)/1.13 system-ui;letter-spacing:-.05em;margin:10px 0 17px}
 .wheelPanel select{max-width:100%;text-overflow:ellipsis}
@@ -278,7 +277,7 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
  .landing p{max-width:87%;text-shadow:0 2px 3px #080c37}
  .sampleDial{right:-24%;width:72%;opacity:.35}
  .hero.wheelStage{display:flex;flex-direction:column;padding:14px 5% 20px;text-align:center}
- .dialZone{width:100%}.dial{width:min(84%,41vh,410px)}
+ .dialZone{width:100%;padding-right:0}.dial{width:min(84%,41vh,410px)}
  .wheelPanel{margin:12px 0 0;width:100%}.wheelPanel h1{margin:6px 0 10px;font-size:25px}
  .readout{min-height:0;padding:8px 0;margin:10px 0}
  .wheelStats,.spinControls,.wheelBar{justify-content:center}
@@ -291,7 +290,6 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
 
 .wheelTable tbody tr:nth-child(-n+3){background:white}
 .wheelTable tbody tr:nth-child(-n+3) td:first-child{font-weight:550;color:var(--muted)}
-.wheelStage:has(.turning) #winner{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media(max-width:780px){.wheelStats b{margin-right:5px}}
 .hero.wheelStage .lastHint{max-width:100%;color:#ffda79;font-size:14px;margin:0 0 12px}
 .lastPair{background:#66f0cb14;border:1px solid #66f0cb4d;padding:11px 16px 13px;border-radius:14px;margin:0 0 16px;overflow-wrap:anywhere}
@@ -310,3 +308,9 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
 .driver strong{height:.8em;border-radius:2px}
 .wheelTable td:only-child{font-weight:600}
 
+
+.wheelStage:not(.revealed) .readout{min-height:0;padding:16px 0}
+.wheelStage:not(.revealed) #indicator{display:flex;align-items:center;gap:10px}
+.wheelStage:not(.revealed) #indicator:before{content:"";width:8px;height:8px;border-radius:50%;background:#75e5c4;box-shadow:0 0 10px #75e5c470}
+.wheelStage:has(.turning) #indicator:before{background:#ffda79;box-shadow:0 0 10px #ffda7980}
+@media(max-width:780px){.wheelStage:not(.revealed) #indicator{justify-content:center}}

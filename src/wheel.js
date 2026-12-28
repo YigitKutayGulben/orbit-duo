@@ -16,11 +16,11 @@ function renderModes(){
    commit(()=>s.demo&&demos.has(mode)?demos.get(mode):newDraw(s,s.demo,mode));
  };
 }
-function paintWheel(canvas,labels,preview=false){
+function paintWheel(canvas,n){
  const ctx=canvas.getContext('2d'),side=canvas.width;
  ctx.setTransform(side/1200,0,0,side/1200,side/2,side/2);
  ctx.clearRect(-600,-600,1200,1200);
- const n=labels.length,arc=2*Math.PI/n;
+ const arc=2*Math.PI/n;
  const palette=[['#5d38dc','#9b80ff'],['#0b4896','#328eea'],['#04677e','#1ac4ca'],['#1e3384','#5952d1'],['#9b255e','#ed5f98'],['#482487','#8954d4'],['#12609e','#33a8dc'],['#2c2771','#6253cb']];
  const ring=(r,w,color)=>{ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()};
  function fill(r,col){ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()}
@@ -39,9 +39,6 @@ function paintWheel(canvas,labels,preview=false){
      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(538*Math.cos(arc/2),538*Math.sin(arc/2));
      ctx.strokeStyle=n>80?'#f9efff61':'#ffffef99';ctx.lineWidth=n>80?1.1:2.2;ctx.stroke();
    }
-   const fs=preview?33:clamp(2110/n,4,41);
-   ctx.fillStyle='#fff';ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='700 '+fs+'px system-ui';
-   ctx.fillText(labels[j],516,0,n>125?192:340);
    ctx.rotate(arc);
  }
  ctx.restore();
@@ -54,7 +51,6 @@ function paintWheel(canvas,labels,preview=false){
  fill(153,metal);fill(139,'#211b50');ring(124,2,'#8e7092');
 }
 function wheelAt(index,n){return -index*360/n}
-function pointedIndex(degrees,n){return ((Math.round(-degrees*n/360)%n)+n)%n}
 function drawWinner(left){return left[randomIndex(left.length)]}
 function completeLastPair(s){
  if(s.version!==1||s.items.length-s.results.length!==1||s.names.length-s.results.length!==1)return s;
@@ -83,7 +79,6 @@ function wheelScreen(){
  <canvas id="segments" width="1800" height="1800" role="img" aria-label="${t('Equal slices','Eşit dilimler')}"></canvas>
  <div class="discLabel" aria-hidden="true">${gift}</div>
  <svg class="needle" viewBox="0 0 100 74" aria-hidden="true"><defs><linearGradient id="point" x2="0" y2="1"><stop stop-color="#fffac6"/><stop offset=".48" stop-color="#ffcc51"/><stop offset="1" stop-color="#c77c16"/></linearGradient></defs><path d="M3 37L72 8Q96 7 96 37T72 66Z" fill="url(#point)" stroke="#fff1a4" stroke-width="3"/><circle cx="74" cy="37" r="12" fill="#25194e" stroke="#975a2b" stroke-width="4"/></svg>
- <div class="hoverTag" hidden></div>
  </div>
  </div>
  <div class="wheelPanel">
@@ -91,8 +86,8 @@ function wheelScreen(){
  <h1 id="prize"></h1>
  ${!show?`<select id="choose" aria-label="${t('Select a prize','Ürün seç')}"></select>`:`<div class="prizeRef"></div>`}
  <div class="readout" ${show?'role="status"':''}>
- <span id="indicator">${pair?t('LAST SPIN','SON ÇEVİRME'):automatic?t('AUTOMATIC MATCH','OTOMATİK EŞLEŞME'):show?t('✦ WINNER ✦','✦ KAZANAN ✦'):t('AT THE POINTER','OKUN GÖSTERDİĞİ İSİM')}</span>
- <div id="winner" dir="auto"></div>
+ <span id="indicator">${pair?t('LAST SPIN','SON ÇEVİRME'):automatic?t('AUTOMATIC MATCH','OTOMATİK EŞLEŞME'):show?t('✦ WINNER ✦','✦ KAZANAN ✦'):t('READY TO SPIN','ÇARK HAZIR')}</span>
+ <div id="winner" dir="auto" hidden></div>
  </div>
  ${pair?`<div class="lastPair" role="status"><span>${t('LAST PRIZE · AUTOMATIC MATCH','SON ÖDÜL · OTOMATİK EŞLEŞME')}</span><strong id="autoName" dir="auto"></strong><div id="autoPrize"></div></div>`:!show&&(left.items.length===1||count===2)?`<p class="lastHint">${t('Final spin','Son çevirme')}</p>`:''}
  <div class="spinControls">
@@ -117,30 +112,19 @@ function wheelScreen(){
    $('#autoPrize').textContent='#'+(r.item+1)+' · '+s.items[r.item];
  }
  const dial=$('#segments');
- paintWheel(dial,ids.map(i=>s.names[i]));
+ paintWheel(dial,count);
  dial.style.transform='rotate('+wheelAt(from,count)+'deg)';
- function name(id){
-   $('#winner').textContent=s.names[id];
+ if(show){
+   $('#winner').textContent=s.names[winner];
+   $('#winner').hidden=false;
  }
- name(ids[from]);
- dial.onpointermove=e=>{
-   const r=$('.dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-   const tag=$('.hoverTag'),d=Math.hypot(x,y)/r.width;
-   if(busy||d>.49||d<.125){tag.hidden=true;return}
-   const a=Math.atan2(y,x)*180/Math.PI;
-   const id=ids[pointedIndex(wheelAt(from,count)-a,count)];
-   tag.hidden=false;tag.textContent=s.names[id];
-   tag.style.left=clamp(x+r.width/2,tag.offsetWidth/2+3,r.width-tag.offsetWidth/2-3)+'px';
-   tag.style.top=clamp(y+r.height/2-45,0,r.height-46)+'px';
- };
- dial.onpointerleave=()=>$('.hoverTag').hidden=true;
  if(!show){
    const chooser=$('#choose');
    for(const i of left.items)chooser.add(new Option('#'+(i+1)+' · '+s.items[i],i,false,i===s.current));
    chooser.onchange=()=>commit(()=>({...s,current:+chooser.value}));
    $('#spinTime').onchange=e=>spinSeconds=+e.target.value;
    const start=quick=>{
-     const animation={round:true,quick,name,ids};
+     const animation={round:true,quick,count};
      commit(()=>{
        const person=drawWinner(left.names);
        animation.target=left.names.indexOf(person);
@@ -154,8 +138,14 @@ function wheelScreen(){
    $('#nextWheel').onclick=()=>over?wheelResults():commit(()=>({...s,reveal:false,current:left.items[0]}));
  }
  function table(history){
-   $('#seeLeft').setAttribute('aria-pressed',String(!history));
-   $('#seeResults').setAttribute('aria-pressed',String(history));
+   $('.wheelTable').hidden=history===null;
+   $('#seeLeft').setAttribute('aria-pressed',String(history===false));
+   $('#seeResults').setAttribute('aria-pressed',String(history===true));
+   if(history===null){
+     $('tbody').replaceChildren();
+     $('#wheelFind').value='';
+     return;
+   }
    $('#tableTitle').textContent=history?t('Draw history','Çekiliş geçmişi'):t('In the next spin','Çarkta kalanlar');
    const labels=history?['#',t('Prize row','Ürün sırası'),t('Prize','Ürün'),t('Winner','Kazanan')]:[t('Participant','Katılımcı')];
    $('thead').innerHTML='<tr>'+labels.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
@@ -175,8 +165,9 @@ function wheelScreen(){
      $('.scroll').scrollTop=0;
    };
  }
- $('#seeLeft').onclick=()=>table(false);$('#seeResults').onclick=()=>table(true);
- table(done>0);
+ $('#seeLeft').onclick=()=>table($('#seeLeft').getAttribute('aria-pressed')==='true'?null:false);
+ $('#seeResults').onclick=()=>table($('#seeResults').getAttribute('aria-pressed')==='true'?null:true);
+ table(done>0?true:null);
  if(done)$('#csv').onclick=wheelResults;
  else $('#edit').onclick=async()=>{
    if(busy)return;
@@ -189,18 +180,18 @@ function wheelScreen(){
    if(s.demo||confirm(t('Delete lists and results?','Listeler ve çekiliş sonuçları silinsin mi?')))commit(()=>null);
  };
 }
-function playWheel({ids,target,quick,name}){
- const n=ids.length,canvas=$('#segments'),ms=quick?850:spinSeconds*1000;
- const end=360*(quick?2:Math.ceil(spinSeconds*.8)+2)+wheelAt(target,n);
+function playWheel({count,target,quick}){
+ const canvas=$('#segments'),ms=quick?850:spinSeconds*1000;
+ const end=360*(quick?2:Math.ceil(spinSeconds*.8)+2)+wheelAt(target,count);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(reduce)return Promise.resolve();
  const skip=$('#skipSpin');
  for(const el of document.querySelectorAll('main button,main select,footer button,#modes button,#lang'))el.disabled=el!==skip;
- $('.hoverTag').hidden=true;$('#spin').hidden=true;$('#go').hidden=true;$('#spinTime').hidden=true;skip.hidden=false;
+ $('.wheelTable').hidden=true;$('#spin').hidden=true;$('#go').hidden=true;$('#spinTime').hidden=true;skip.hidden=false;
  $('#indicator').textContent=t('DRAWING','ÇEKİLİYOR');
  $('.dial').classList.add('turning');
  return new Promise(resolve=>{
-   let start,frame,last=-1,done=false;
+   let start,frame,done=false;
    function stop(){if(done)return;done=true;cancelAnimationFrame(frame);$('#lang').disabled=false;resolve()}
    skip.onclick=stop;
    function advance(now){
@@ -208,8 +199,6 @@ function playWheel({ids,target,quick,name}){
      const f=clamp((now-start)/ms,0,1);
      const angle=end*(1-Math.pow(1-f,3.4));
      canvas.style.transform='rotate('+angle+'deg)';
-     const i=pointedIndex(angle,n);
-     if(i!==last){name(ids[i]);last=i}
      if(f<1)frame=requestAnimationFrame(advance);else stop();
    }
    frame=requestAnimationFrame(advance);

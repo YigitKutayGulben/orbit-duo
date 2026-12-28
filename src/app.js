@@ -125,7 +125,7 @@ function setup(){
    return {names,items};
  }
  $('#items').oninput=$('#names').oninput=validate;validate();
- if(wheel)paintWheel($('#sampleWheel'),Array.from({length:24},(_,i)=>String(i+1).padStart(2,'0')),true);
+ if(wheel)paintWheel($('#sampleWheel'),24);
  function start(data,demo,mode=drawMode){commit(()=>newDraw(data,demo,mode))}
  $('#start').onclick=()=>{const lists=validate();if(!$('#start').disabled)start(lists,false)};
  $('#demo').onclick=()=>openDemo('race');

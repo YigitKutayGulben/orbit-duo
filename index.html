@@ -245,7 +245,7 @@ header,main,footer{width:min(1260px,94%)}
 button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);border-color:#ffe099;box-shadow:0 6px 27px #ffb95926;font-weight:820}
 .hero.wheelStage{display:grid;grid-template-columns:52% minmax(0,1fr);gap:3%;align-items:center;padding:clamp(12px,2.8vh,34px) 5% clamp(12px,2.8vh,34px) 2%;background:radial-gradient(ellipse at 20% 30%,#342477 0,#151642 45%,#0b1032 89%);isolation:isolate}
 .wheelStage:before,.wheelLanding:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(1.6px 1.6px at 25px 16px,#ffeab977,transparent),radial-gradient(1.35px 1.35px at 14px 30px,#ffffff85,transparent);background-size:101px 131px,87px 63px}
-.dialZone{display:grid;place-items:center;min-width:0}
+.dialZone{display:grid;place-items:center;min-width:0;padding-right:6%}
 .dial{position:relative;width:min(100%,69vh,648px);aspect-ratio:1;isolation:isolate}
 #segments{display:block;width:100%;height:auto}
 .dial:before{content:'';position:absolute;inset:3%;z-index:-1;border-radius:50%;box-shadow:0 0 52px #ae64ff99,0 12px 33px #0008}
@@ -253,7 +253,6 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
 .discLabel b{font-weight:850;font-size:clamp(22px,3.9vh,48px);letter-spacing:-.04em;color:white}
 .discLabel small{font-size:clamp(9px,1.23vh,14px);font-weight:700;letter-spacing:.16em}
 .needle{position:absolute;width:17%;left:92.5%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 4px 5px #0b0324a0);pointer-events:none}
-.hoverTag{position:absolute;background:#fff9e6;color:#111642;border:2px solid #efbd61;border-radius:9px;padding:5px 12px;font-weight:720;transform:translateX(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%;pointer-events:none}
 .wheelPanel{min-width:0;position:relative;margin-left:3%}
 .wheelPanel h1{font:800 clamp(27px,2.85vw,49px)/1.13 system-ui;letter-spacing:-.05em;margin:10px 0 17px}
 .wheelPanel select{max-width:100%;text-overflow:ellipsis}
@@ -285,7 +284,7 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
  .landing p{max-width:87%;text-shadow:0 2px 3px #080c37}
  .sampleDial{right:-24%;width:72%;opacity:.35}
  .hero.wheelStage{display:flex;flex-direction:column;padding:14px 5% 20px;text-align:center}
- .dialZone{width:100%}.dial{width:min(84%,41vh,410px)}
+ .dialZone{width:100%;padding-right:0}.dial{width:min(84%,41vh,410px)}
  .wheelPanel{margin:12px 0 0;width:100%}.wheelPanel h1{margin:6px 0 10px;font-size:25px}
  .readout{min-height:0;padding:8px 0;margin:10px 0}
  .wheelStats,.spinControls,.wheelBar{justify-content:center}
@@ -298,7 +297,6 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
 
 .wheelTable tbody tr:nth-child(-n+3){background:white}
 .wheelTable tbody tr:nth-child(-n+3) td:first-child{font-weight:550;color:var(--muted)}
-.wheelStage:has(.turning) #winner{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media(max-width:780px){.wheelStats b{margin-right:5px}}
 .hero.wheelStage .lastHint{max-width:100%;color:#ffda79;font-size:14px;margin:0 0 12px}
 .lastPair{background:#66f0cb14;border:1px solid #66f0cb4d;padding:11px 16px 13px;border-radius:14px;margin:0 0 16px;overflow-wrap:anywhere}
@@ -317,6 +315,12 @@ button.shine{color:#261737;background:linear-gradient(165deg,#ffeba2,#ffbe53);bo
 .driver strong{height:.8em;border-radius:2px}
 .wheelTable td:only-child{font-weight:600}
 
+
+.wheelStage:not(.revealed) .readout{min-height:0;padding:16px 0}
+.wheelStage:not(.revealed) #indicator{display:flex;align-items:center;gap:10px}
+.wheelStage:not(.revealed) #indicator:before{content:"";width:8px;height:8px;border-radius:50%;background:#75e5c4;box-shadow:0 0 10px #75e5c470}
+.wheelStage:has(.turning) #indicator:before{background:#ffda79;box-shadow:0 0 10px #ffda7980}
+@media(max-width:780px){.wheelStage:not(.revealed) #indicator{justify-content:center}}
 </style>
 <header>
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0"/><path fill="#c88424" d="M32 0Q33 7 40 8Q33 9 32 16Q31 9 24 8Q31 7 32 0"/></svg><span id="brand"></span></div>
@@ -4318,7 +4322,7 @@ function setup(){
    return {names,items};
  }
  $('#items').oninput=$('#names').oninput=validate;validate();
- if(wheel)paintWheel($('#sampleWheel'),Array.from({length:24},(_,i)=>String(i+1).padStart(2,'0')),true);
+ if(wheel)paintWheel($('#sampleWheel'),24);
  function start(data,demo,mode=drawMode){commit(()=>newDraw(data,demo,mode))}
  $('#start').onclick=()=>{const lists=validate();if(!$('#start').disabled)start(lists,false)};
  $('#demo').onclick=()=>openDemo('race');
@@ -6086,11 +6090,11 @@ function renderModes(){
    commit(()=>s.demo&&demos.has(mode)?demos.get(mode):newDraw(s,s.demo,mode));
  };
 }
-function paintWheel(canvas,labels,preview=false){
+function paintWheel(canvas,n){
  const ctx=canvas.getContext('2d'),side=canvas.width;
  ctx.setTransform(side/1200,0,0,side/1200,side/2,side/2);
  ctx.clearRect(-600,-600,1200,1200);
- const n=labels.length,arc=2*Math.PI/n;
+ const arc=2*Math.PI/n;
  const palette=[['#5d38dc','#9b80ff'],['#0b4896','#328eea'],['#04677e','#1ac4ca'],['#1e3384','#5952d1'],['#9b255e','#ed5f98'],['#482487','#8954d4'],['#12609e','#33a8dc'],['#2c2771','#6253cb']];
  const ring=(r,w,color)=>{ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()};
  function fill(r,col){ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()}
@@ -6109,9 +6113,6 @@ function paintWheel(canvas,labels,preview=false){
      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(538*Math.cos(arc/2),538*Math.sin(arc/2));
      ctx.strokeStyle=n>80?'#f9efff61':'#ffffef99';ctx.lineWidth=n>80?1.1:2.2;ctx.stroke();
    }
-   const fs=preview?33:clamp(2110/n,4,41);
-   ctx.fillStyle='#fff';ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='700 '+fs+'px system-ui';
-   ctx.fillText(labels[j],516,0,n>125?192:340);
    ctx.rotate(arc);
  }
  ctx.restore();
@@ -6124,7 +6125,6 @@ function paintWheel(canvas,labels,preview=false){
  fill(153,metal);fill(139,'#211b50');ring(124,2,'#8e7092');
 }
 function wheelAt(index,n){return -index*360/n}
-function pointedIndex(degrees,n){return ((Math.round(-degrees*n/360)%n)+n)%n}
 function drawWinner(left){return left[randomIndex(left.length)]}
 function completeLastPair(s){
  if(s.version!==1||s.items.length-s.results.length!==1||s.names.length-s.results.length!==1)return s;
@@ -6153,7 +6153,6 @@ function wheelScreen(){
  <canvas id="segments" width="1800" height="1800" role="img" aria-label="${t('Equal slices','Eşit dilimler')}"></canvas>
  <div class="discLabel" aria-hidden="true">${gift}</div>
  <svg class="needle" viewBox="0 0 100 74" aria-hidden="true"><defs><linearGradient id="point" x2="0" y2="1"><stop stop-color="#fffac6"/><stop offset=".48" stop-color="#ffcc51"/><stop offset="1" stop-color="#c77c16"/></linearGradient></defs><path d="M3 37L72 8Q96 7 96 37T72 66Z" fill="url(#point)" stroke="#fff1a4" stroke-width="3"/><circle cx="74" cy="37" r="12" fill="#25194e" stroke="#975a2b" stroke-width="4"/></svg>
- <div class="hoverTag" hidden></div>
  </div>
  </div>
  <div class="wheelPanel">
@@ -6161,8 +6160,8 @@ function wheelScreen(){
  <h1 id="prize"></h1>
  ${!show?`<select id="choose" aria-label="${t('Select a prize','Ürün seç')}"></select>`:`<div class="prizeRef"></div>`}
  <div class="readout" ${show?'role="status"':''}>
- <span id="indicator">${pair?t('LAST SPIN','SON ÇEVİRME'):automatic?t('AUTOMATIC MATCH','OTOMATİK EŞLEŞME'):show?t('✦ WINNER ✦','✦ KAZANAN ✦'):t('AT THE POINTER','OKUN GÖSTERDİĞİ İSİM')}</span>
- <div id="winner" dir="auto"></div>
+ <span id="indicator">${pair?t('LAST SPIN','SON ÇEVİRME'):automatic?t('AUTOMATIC MATCH','OTOMATİK EŞLEŞME'):show?t('✦ WINNER ✦','✦ KAZANAN ✦'):t('READY TO SPIN','ÇARK HAZIR')}</span>
+ <div id="winner" dir="auto" hidden></div>
  </div>
  ${pair?`<div class="lastPair" role="status"><span>${t('LAST PRIZE · AUTOMATIC MATCH','SON ÖDÜL · OTOMATİK EŞLEŞME')}</span><strong id="autoName" dir="auto"></strong><div id="autoPrize"></div></div>`:!show&&(left.items.length===1||count===2)?`<p class="lastHint">${t('Final spin','Son çevirme')}</p>`:''}
  <div class="spinControls">
@@ -6187,30 +6186,19 @@ function wheelScreen(){
    $('#autoPrize').textContent='#'+(r.item+1)+' · '+s.items[r.item];
  }
  const dial=$('#segments');
- paintWheel(dial,ids.map(i=>s.names[i]));
+ paintWheel(dial,count);
  dial.style.transform='rotate('+wheelAt(from,count)+'deg)';
- function name(id){
-   $('#winner').textContent=s.names[id];
+ if(show){
+   $('#winner').textContent=s.names[winner];
+   $('#winner').hidden=false;
  }
- name(ids[from]);
- dial.onpointermove=e=>{
-   const r=$('.dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-   const tag=$('.hoverTag'),d=Math.hypot(x,y)/r.width;
-   if(busy||d>.49||d<.125){tag.hidden=true;return}
-   const a=Math.atan2(y,x)*180/Math.PI;
-   const id=ids[pointedIndex(wheelAt(from,count)-a,count)];
-   tag.hidden=false;tag.textContent=s.names[id];
-   tag.style.left=clamp(x+r.width/2,tag.offsetWidth/2+3,r.width-tag.offsetWidth/2-3)+'px';
-   tag.style.top=clamp(y+r.height/2-45,0,r.height-46)+'px';
- };
- dial.onpointerleave=()=>$('.hoverTag').hidden=true;
  if(!show){
    const chooser=$('#choose');
    for(const i of left.items)chooser.add(new Option('#'+(i+1)+' · '+s.items[i],i,false,i===s.current));
    chooser.onchange=()=>commit(()=>({...s,current:+chooser.value}));
    $('#spinTime').onchange=e=>spinSeconds=+e.target.value;
    const start=quick=>{
-     const animation={round:true,quick,name,ids};
+     const animation={round:true,quick,count};
      commit(()=>{
        const person=drawWinner(left.names);
        animation.target=left.names.indexOf(person);
@@ -6224,8 +6212,14 @@ function wheelScreen(){
    $('#nextWheel').onclick=()=>over?wheelResults():commit(()=>({...s,reveal:false,current:left.items[0]}));
  }
  function table(history){
-   $('#seeLeft').setAttribute('aria-pressed',String(!history));
-   $('#seeResults').setAttribute('aria-pressed',String(history));
+   $('.wheelTable').hidden=history===null;
+   $('#seeLeft').setAttribute('aria-pressed',String(history===false));
+   $('#seeResults').setAttribute('aria-pressed',String(history===true));
+   if(history===null){
+     $('tbody').replaceChildren();
+     $('#wheelFind').value='';
+     return;
+   }
    $('#tableTitle').textContent=history?t('Draw history','Çekiliş geçmişi'):t('In the next spin','Çarkta kalanlar');
    const labels=history?['#',t('Prize row','Ürün sırası'),t('Prize','Ürün'),t('Winner','Kazanan')]:[t('Participant','Katılımcı')];
    $('thead').innerHTML='<tr>'+labels.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
@@ -6245,8 +6239,9 @@ function wheelScreen(){
      $('.scroll').scrollTop=0;
    };
  }
- $('#seeLeft').onclick=()=>table(false);$('#seeResults').onclick=()=>table(true);
- table(done>0);
+ $('#seeLeft').onclick=()=>table($('#seeLeft').getAttribute('aria-pressed')==='true'?null:false);
+ $('#seeResults').onclick=()=>table($('#seeResults').getAttribute('aria-pressed')==='true'?null:true);
+ table(done>0?true:null);
  if(done)$('#csv').onclick=wheelResults;
  else $('#edit').onclick=async()=>{
    if(busy)return;
@@ -6259,18 +6254,18 @@ function wheelScreen(){
    if(s.demo||confirm(t('Delete lists and results?','Listeler ve çekiliş sonuçları silinsin mi?')))commit(()=>null);
  };
 }
-function playWheel({ids,target,quick,name}){
- const n=ids.length,canvas=$('#segments'),ms=quick?850:spinSeconds*1000;
- const end=360*(quick?2:Math.ceil(spinSeconds*.8)+2)+wheelAt(target,n);
+function playWheel({count,target,quick}){
+ const canvas=$('#segments'),ms=quick?850:spinSeconds*1000;
+ const end=360*(quick?2:Math.ceil(spinSeconds*.8)+2)+wheelAt(target,count);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(reduce)return Promise.resolve();
  const skip=$('#skipSpin');
  for(const el of document.querySelectorAll('main button,main select,footer button,#modes button,#lang'))el.disabled=el!==skip;
- $('.hoverTag').hidden=true;$('#spin').hidden=true;$('#go').hidden=true;$('#spinTime').hidden=true;skip.hidden=false;
+ $('.wheelTable').hidden=true;$('#spin').hidden=true;$('#go').hidden=true;$('#spinTime').hidden=true;skip.hidden=false;
  $('#indicator').textContent=t('DRAWING','ÇEKİLİYOR');
  $('.dial').classList.add('turning');
  return new Promise(resolve=>{
-   let start,frame,last=-1,done=false;
+   let start,frame,done=false;
    function stop(){if(done)return;done=true;cancelAnimationFrame(frame);$('#lang').disabled=false;resolve()}
    skip.onclick=stop;
    function advance(now){
@@ -6278,8 +6273,6 @@ function playWheel({ids,target,quick,name}){
      const f=clamp((now-start)/ms,0,1);
      const angle=end*(1-Math.pow(1-f,3.4));
      canvas.style.transform='rotate('+angle+'deg)';
-     const i=pointedIndex(angle,n);
-     if(i!==last){name(ids[i]);last=i}
      if(f<1)frame=requestAnimationFrame(advance);else stop();
    }
    frame=requestAnimationFrame(advance);
