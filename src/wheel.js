@@ -124,6 +124,8 @@ function wheelScreen(){
    chooser.onchange=()=>commit(()=>({...s,current:+chooser.value}));
    $('#spinTime').onchange=e=>spinSeconds=+e.target.value;
    const start=quick=>{
+     // Keep the previous results visible, but close an open participant list.
+     if($('#seeLeft').getAttribute('aria-pressed')==='true')table(done?true:null);
      const animation={round:true,quick,count};
      commit(()=>{
        const person=drawWinner(left.names);
@@ -187,7 +189,7 @@ function playWheel({count,target,quick}){
  if(reduce)return Promise.resolve();
  const skip=$('#skipSpin');
  for(const el of document.querySelectorAll('main button,main select,footer button,#modes button,#lang'))el.disabled=el!==skip;
- $('.wheelTable').hidden=true;$('#spin').hidden=true;$('#go').hidden=true;$('#spinTime').hidden=true;skip.hidden=false;
+ $('#spin').hidden=true;$('#go').hidden=true;$('#spinTime').hidden=true;skip.hidden=false;
  $('#indicator').textContent=t('DRAWING','ÇEKİLİYOR');
  $('.dial').classList.add('turning');
  return new Promise(resolve=>{
